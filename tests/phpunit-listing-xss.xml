@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<phpunit
+	bootstrap="bootstrap.php"
+	backupGlobals="false"
+	colors="true"
+	convertErrorsToExceptions="true"
+	convertNoticesToExceptions="true"
+	convertWarningsToExceptions="true"
+	cacheResult="false"
+	>
+	<testsuites>
+		<testsuite name="listing-stored-xss">
+			<file>test-listing-stored-xss.php</file>
+		</testsuite>
+	</testsuites>
+</phpunit>
