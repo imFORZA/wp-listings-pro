@@ -21,5 +21,25 @@ function _manually_load_plugin() {
 }
 tests_add_filter( 'muplugins_loaded', '_manually_load_plugin' );
 
+if ( getenv( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH' ) && ! defined( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH' ) ) {
+	define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', getenv( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH' ) );
+}
+
+/**
+ * Employee registration reads WPLPROAgents_settings during init.
+ * Prime a slug so bootstrapping does not warn before the tests run.
+ */
+function _wplpro_tests_default_options() {
+	if ( ! is_array( get_option( 'WPLPROAgents_settings' ) ) ) {
+		update_option(
+			'WPLPROAgents_settings',
+			array(
+				'wplpro_slug' => 'employees',
+			)
+		);
+	}
+}
+tests_add_filter( 'after_setup_theme', '_wplpro_tests_default_options', 0 );
+
 // Start up the WP testing environment.
 require $_tests_dir . '/includes/bootstrap.php';
