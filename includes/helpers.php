@@ -499,3 +499,51 @@ function wplpro_connected_agents_markup() {
 
 	wp_reset_postdata();
 }
+
+/**
+ * Load a post the current user may delete, checking type and capability once.
+ *
+ * Callers must act on the ID of the returned post rather than re-reading the
+ * ID they were given.
+ *
+ * @access public
+ * @param mixed  $post_id   Post ID.
+ * @param string $post_type Required post type.
+ * @return WP_Post|WP_Error
+ */
+function wplpro_get_deletable_post( $post_id, $post_type ) {
+	$post_id = is_numeric( $post_id ) ? absint( $post_id ) : 0;
+	$post    = $post_id ? get_post( $post_id ) : null;
+
+	if ( ! $post instanceof WP_Post || $post_type !== $post->post_type ) {
+		return new WP_Error( 'wplpro_invalid_post', __( 'Invalid post ID.', 'wp-listings-pro' ), array( 'status' => 404 ) );
+	}
+
+	if ( ! current_user_can( 'delete_post', $post->ID ) ) {
+		return new WP_Error( 'wplpro_cannot_delete', __( 'Sorry, you are not allowed to delete this post.', 'wp-listings-pro' ), array( 'status' => rest_authorization_required_code() ) );
+	}
+
+	return $post;
+}
+
+/**
+ * Delete an attachment only if it belongs to the given parent and the current user may delete it.
+ *
+ * @access public
+ * @param int $attachment_id Attachment ID.
+ * @param int $parent_id     ID of the post the attachment must be attached to.
+ * @return bool Whether the attachment was deleted.
+ */
+function wplpro_delete_owned_attachment( $attachment_id, $parent_id ) {
+	$attachment = get_post( absint( $attachment_id ) );
+
+	if ( ! $attachment instanceof WP_Post || 'attachment' !== $attachment->post_type ) {
+		return false;
+	}
+
+	if ( (int) $attachment->post_parent !== (int) $parent_id || ! current_user_can( 'delete_post', $attachment->ID ) ) {
+		return false;
+	}
+
+	return (bool) wp_delete_attachment( $attachment->ID );
+}
