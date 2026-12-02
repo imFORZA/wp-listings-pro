@@ -219,6 +219,7 @@ class WPLPROAgents {
 		}
 
 		$employee_details = $_POST['WPLPROAgents'];
+		$url_keys         = array_merge( array( '_employee_website' ), array_values( (array) $this->employee_social ) );
 		/** Validate and store the employee details custom fields */
 		foreach ( (array) $employee_details as $key => $value ) {
 
@@ -226,6 +227,8 @@ class WPLPROAgents {
 
 			if ( '_employee_email' === $key ) {
 				$value = sanitize_email( $value );
+			} elseif ( in_array( $key, $url_keys, true ) ) {
+				$value = wplpro_employee_profile_url( wp_unslash( $value ), 'db' );
 			} else {
 				$value = sanitize_text_field( $value );
 			}

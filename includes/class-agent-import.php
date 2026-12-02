@@ -235,7 +235,7 @@ class WPLPROAgentsImport {
 		if ( get_post_meta( $id, '_employee_email' ) === array() ) {
 			update_post_meta( $id, '_employee_email', isset( $idx_agent_data['agentEmail'] ) ? $idx_agent_data['agentEmail'] : '' ); }
 		if ( get_post_meta( $id, '_employee_website' ) === array() ) {
-			update_post_meta( $id, '_employee_website', isset( $idx_agent_data['agentURL'] ) ? $idx_agent_data['agentURL'] : '' ); }
+			update_post_meta( $id, '_employee_website', isset( $idx_agent_data['agentURL'] ) ? wplpro_employee_profile_url( $idx_agent_data['agentURL'], 'db' ) : '' ); }
 		if ( get_post_meta( $id, '_employee_address' ) === array() ) {
 			update_post_meta( $id, '_employee_address', isset( $idx_agent_data['address'] ) ? $idx_agent_data['address'] : '' ); }
 		if ( get_post_meta( $id, '_employee_city' ) === array() ) {

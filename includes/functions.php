@@ -495,6 +495,27 @@ function wplpro_template_include_employee( $template ) {
 }
 
 /**
+ * Sanitize an employee profile link, allowing only http and https URLs.
+ *
+ * @param string $url     Stored or submitted URL.
+ * @param string $context 'display' to escape for HTML output, 'db' to sanitize for storage.
+ * @return string Sanitized URL, or an empty string if the URL is not http(s).
+ */
+function wplpro_employee_profile_url( $url, $context = 'display' ) {
+	if ( ! is_string( $url ) || '' === trim( $url ) ) {
+		return '';
+	}
+
+	$protocols = array( 'http', 'https' );
+
+	if ( 'db' === $context ) {
+		return esc_url_raw( $url, $protocols );
+	}
+
+	return esc_url( $url, $protocols );
+}
+
+/**
  * WPLPRO Get Employee Details.
  *
  * @access public
@@ -506,32 +527,32 @@ function wplpro_employee_details() {
 	$output = '';
 
 	if ( get_post_meta( $post->ID, '_employee_title', true ) !== '' ) {
-		$output .= sprintf( '<p class="title" itemprop="jobTitle">%s</p>', get_post_meta( $post->ID, '_employee_title', true ) );
+		$output .= sprintf( '<p class="title" itemprop="jobTitle">%s</p>', esc_html( get_post_meta( $post->ID, '_employee_title', true ) ) );
 	}
 
 	if ( get_post_meta( $post->ID, '_employee_license', true ) !== '' ) {
-		$output .= sprintf( '<p class="license">%s</p>', get_post_meta( $post->ID, '_employee_license', true ) );
+		$output .= sprintf( '<p class="license">%s</p>', esc_html( get_post_meta( $post->ID, '_employee_license', true ) ) );
 	}
 
 	if ( get_post_meta( $post->ID, '_employee_designations', true ) !== '' ) {
-		$output .= sprintf( '<p class="designations" itemprop="awards">%s</p>', get_post_meta( $post->ID, '_employee_designations', true ) );
+		$output .= sprintf( '<p class="designations" itemprop="awards">%s</p>', esc_html( get_post_meta( $post->ID, '_employee_designations', true ) ) );
 	}
 
 	if ( get_post_meta( $post->ID, '_employee_phone', true ) !== '' ) {
-		$output .= sprintf( '<p class="tel" itemprop="telephone"><span class="type">Office</span>: <span class="value">%s</span></p>', get_post_meta( $post->ID, '_employee_phone', true ) );
+		$output .= sprintf( '<p class="tel" itemprop="telephone"><span class="type">Office</span>: <span class="value">%s</span></p>', esc_html( get_post_meta( $post->ID, '_employee_phone', true ) ) );
 	}
 
 	if ( get_post_meta( $post->ID, '_employee_mobile', true ) !== '' ) {
-		$output .= sprintf( '<p class="tel" itemprop="telephone"><span class="type">Cell</span>: <span class="value">%s</span></p>', get_post_meta( $post->ID, '_employee_mobile', true ) );
+		$output .= sprintf( '<p class="tel" itemprop="telephone"><span class="type">Cell</span>: <span class="value">%s</span></p>', esc_html( get_post_meta( $post->ID, '_employee_mobile', true ) ) );
 	}
 
-	if ( get_post_meta( $post->ID, '_employee_email', true ) !== '' ) {
-		$email   = get_post_meta( $post->ID, '_employee_email', true );
+	$email = sanitize_email( get_post_meta( $post->ID, '_employee_email', true ) );
+	if ( '' !== $email ) {
 		$output .= sprintf( '<p><a class="email" itemprop="email" href="mailto:%s">%s</a></p>', antispambot( $email ), antispambot( $email ) );
 	}
 
-	if ( get_post_meta( $post->ID, '_employee_website', true ) !== '' ) {
-		$website         = get_post_meta( $post->ID, '_employee_website', true );
+	$website = wplpro_employee_profile_url( get_post_meta( $post->ID, '_employee_website', true ) );
+	if ( '' !== $website ) {
 		$website_no_http = preg_replace( '#^https?://#', '', rtrim( $website, '/' ) );
 		$output         .= sprintf( '<p><a class="website" itemprop="url" href="%s">%s</a></p>', $website, $website_no_http );
 	}
@@ -541,19 +562,19 @@ function wplpro_employee_details() {
 		$address = '<p class="adr" itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">';
 
 		if ( get_post_meta( $post->ID, '_employee_address', true ) !== '' ) {
-			$address .= '<span class="street-address" itemprop="streetAddress">' . get_post_meta( $post->ID, '_employee_address', true ) . '</span><br />';
+			$address .= '<span class="street-address" itemprop="streetAddress">' . esc_html( get_post_meta( $post->ID, '_employee_address', true ) ) . '</span><br />';
 		}
 
 		if ( get_post_meta( $post->ID, '_employee_city', true ) !== '' ) {
-			$address .= '<span class="locality" itemprop="addressLocality">' . get_post_meta( $post->ID, '_employee_city', true ) . '</span>, ';
+			$address .= '<span class="locality" itemprop="addressLocality">' . esc_html( get_post_meta( $post->ID, '_employee_city', true ) ) . '</span>, ';
 		}
 
 		if ( get_post_meta( $post->ID, '_employee_state', true ) !== '' ) {
-			$address .= '<abbr class="region" itemprop="addressRegion">' . get_post_meta( $post->ID, '_employee_state', true ) . '</abbr> ';
+			$address .= '<abbr class="region" itemprop="addressRegion">' . esc_html( get_post_meta( $post->ID, '_employee_state', true ) ) . '</abbr> ';
 		}
 
 		if ( get_post_meta( $post->ID, '_employee_zip', true ) !== '' ) {
-			$address .= '<span class="postal-code" itemprop="postalCode">' . get_post_meta( $post->ID, '_employee_zip', true ) . '</span>';
+			$address .= '<span class="postal-code" itemprop="postalCode">' . esc_html( get_post_meta( $post->ID, '_employee_zip', true ) ) . '</span>';
 		}
 
 		$address .= '</p>';
@@ -578,15 +599,15 @@ function wplpro_employee_archive_details() {
 	$output = '';
 
 	if ( get_post_meta( $post->ID, '_employee_title', true ) !== '' ) {
-		$output .= sprintf( '<p class="title" itemprop="jobTitle">%s</p>', get_post_meta( $post->ID, '_employee_title', true ) );
+		$output .= sprintf( '<p class="title" itemprop="jobTitle">%s</p>', esc_html( get_post_meta( $post->ID, '_employee_title', true ) ) );
 	}
 
 	if ( get_post_meta( $post->ID, '_employee_phone', true ) !== '' ) {
-		$output .= sprintf( '<p class="tel" itemprop="telephone"><span class="type">Office</span>: <span class="value">%s</span></p>', get_post_meta( $post->ID, '_employee_phone', true ) );
+		$output .= sprintf( '<p class="tel" itemprop="telephone"><span class="type">Office</span>: <span class="value">%s</span></p>', esc_html( get_post_meta( $post->ID, '_employee_phone', true ) ) );
 	}
 
-	if ( get_post_meta( $post->ID, '_employee_email', true ) !== '' ) {
-		$email   = get_post_meta( $post->ID, '_employee_email', true );
+	$email = sanitize_email( get_post_meta( $post->ID, '_employee_email', true ) );
+	if ( '' !== $email ) {
 		$output .= sprintf( '<p><a class="email" itemprop="email" href="mailto:%s">%s</a></p>', antispambot( $email ), antispambot( $email ) );
 	}
 
@@ -609,43 +630,29 @@ function wplpro_employee_archive_details() {
 function wplpro_employee_social() {
 	global $post;
 
-	if ( get_post_meta( $post->ID, '_employee_facebook', true ) !== '' || get_post_meta( $post->ID, '_employee_twitter', true ) !== '' || get_post_meta( $post->ID, '_employee_linkedin', true ) !== '' || get_post_meta( $post->ID, '_employee_googleplus', true ) !== '' || get_post_meta( $post->ID, '_employee_pinterest', true ) !== '' || get_post_meta( $post->ID, '_employee_youtube', true ) !== '' || get_post_meta( $post->ID, '_employee_instagram', true ) !== '' ) {
+	$networks = array(
+		'_employee_facebook'   => array( 'fa-facebook', 'Facebook Profile' ),
+		'_employee_twitter'    => array( 'fa-twitter', 'Twitter Profile' ),
+		'_employee_linkedin'   => array( 'fa-linkedin', 'LinkedIn Profile' ),
+		'_employee_googleplus' => array( 'fa-google-plus', 'Google+ Profile' ),
+		'_employee_pinterest'  => array( 'fa-pinterest', 'Pinterest Profile' ),
+		'_employee_youtube'    => array( 'fa-youtube', 'YouTube Profile' ),
+		'_employee_instagram'  => array( 'fa-instagram', 'Instagram Profile' ),
+	);
 
-		$output = '<div class="agent-social-profiles">';
-
-		if ( get_post_meta( $post->ID, '_employee_facebook', true ) !== '' ) {
-			$output .= sprintf( '<a class="fa fa-facebook" rel="me" itemprop="sameAs" href="%s" title="Facebook Profile"></a>', get_post_meta( $post->ID, '_employee_facebook', true ) );
+	$links = '';
+	foreach ( $networks as $meta_key => $network ) {
+		$url = wplpro_employee_profile_url( get_post_meta( $post->ID, $meta_key, true ) );
+		if ( '' !== $url ) {
+			$links .= sprintf( '<a class="fa %s" rel="me" itemprop="sameAs" href="%s" title="%s"></a>', $network[0], $url, $network[1] );
 		}
+	}
 
-		if ( get_post_meta( $post->ID, '_employee_twitter', true ) !== '' ) {
-			$output .= sprintf( '<a class="fa fa-twitter" rel="me" itemprop="sameAs" href="%s" title="Twitter Profile"></a>', get_post_meta( $post->ID, '_employee_twitter', true ) );
-		}
+	if ( '' === $links ) {
+		return '';
+	}
 
-		if ( get_post_meta( $post->ID, '_employee_linkedin', true ) !== '' ) {
-			$output .= sprintf( '<a class="fa fa-linkedin" rel="me" itemprop="sameAs" href="%s" title="LinkedIn Profile"></a>', get_post_meta( $post->ID, '_employee_linkedin', true ) );
-		}
-
-		if ( get_post_meta( $post->ID, '_employee_googleplus', true ) !== '' ) {
-			$output .= sprintf( '<a class="fa fa-google-plus" rel="me" itemprop="sameAs" href="%s" title="Google+ Profile"></a>', get_post_meta( $post->ID, '_employee_googleplus', true ) );
-		}
-
-		if ( get_post_meta( $post->ID, '_employee_pinterest', true ) !== '' ) {
-			$output .= sprintf( '<a class="fa fa-pinterest" rel="me" itemprop="sameAs" href="%s" title="Pinterest Profile"></a>', get_post_meta( $post->ID, '_employee_pinterest', true ) );
-		}
-
-		if ( get_post_meta( $post->ID, '_employee_youtube', true ) !== '' ) {
-			$output .= sprintf( '<a class="fa fa-youtube" rel="me" itemprop="sameAs" href="%s" title="YouTube Profile"></a>', get_post_meta( $post->ID, '_employee_youtube', true ) );
-		}
-
-		if ( get_post_meta( $post->ID, '_employee_instagram', true ) !== '' ) {
-			$output .= sprintf( '<a class="fa fa-instagram" rel="me" itemprop="sameAs" href="%s" title="Instagram Profile"></a>', get_post_meta( $post->ID, '_employee_instagram', true ) );
-		}
-
-		$output .= '</div><!-- .employee-social-profiles -->';
-
-		return $output;
-	} // End if().
-	return '';
+	return '<div class="agent-social-profiles">' . $links . '</div><!-- .employee-social-profiles -->';
 }
 
 /**
