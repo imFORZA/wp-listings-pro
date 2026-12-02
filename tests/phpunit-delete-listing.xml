@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<phpunit
+	bootstrap="bootstrap.php"
+	backupGlobals="false"
+	colors="true"
+	convertErrorsToExceptions="true"
+	convertNoticesToExceptions="false"
+	convertWarningsToExceptions="false"
+	convertDeprecationsToExceptions="false"
+>
+	<testsuites>
+		<testsuite name="delete-listing-authorization">
+			<file>test-delete-listing-authorization.php</file>
+		</testsuite>
+	</testsuites>
+</phpunit>
