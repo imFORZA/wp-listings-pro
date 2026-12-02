@@ -320,6 +320,43 @@ function wplpro_get_locations( $post_id = null ) {
 }
 
 /**
+ * Filters free-form listing field markup before it is displayed.
+ *
+ * Listing fields can be saved by users without the unfiltered_html capability,
+ * so they get the same tag allowlist as post content.
+ *
+ * @param string $content      Field value.
+ * @param bool   $allow_embeds Whether to also allow iframes, for embed code fields.
+ * @return string
+ */
+function wplpro_kses_listing_html( $content, $allow_embeds = false ) {
+	if ( ! is_scalar( $content ) ) {
+		return '';
+	}
+
+	$allowed_html = wp_kses_allowed_html( 'post' );
+
+	if ( $allow_embeds ) {
+		$allowed_html['iframe'] = array(
+			'src'             => true,
+			'width'           => true,
+			'height'          => true,
+			'title'           => true,
+			'class'           => true,
+			'style'           => true,
+			'frameborder'     => true,
+			'scrolling'       => true,
+			'allow'           => true,
+			'allowfullscreen' => true,
+			'loading'         => true,
+			'referrerpolicy'  => true,
+		);
+	}
+
+	return wp_kses( (string) $content, $allowed_html );
+}
+
+/**
  * Clears cached listings/agents from importing.
  *
  * @return void
