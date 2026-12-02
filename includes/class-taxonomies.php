@@ -100,6 +100,11 @@ class WPLPRO_Taxonomies {
 			return;
 		}
 
+		// admin_init also fires for admin-ajax.php, admin-post.php, and before admin.php checks page access.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
 		/** This section handles the data if a new taxonomy is created */
 
 		if ( isset( $_REQUEST['action'] ) && 'create' === sanitize_text_field( $_REQUEST['action'] ) && isset( $_POST['wp_listings_taxonomy']['id'] ) && isset( $_POST['wp_listings-action_create-taxonomy'] ) && wp_verify_nonce( $_POST['wp_listings-action_create-taxonomy'], 'wp_listings-action_create-taxonomy' ) ) { // && isset( $_POST['wp_listings_taxonomy_nonce_name'] ) ) {
@@ -114,7 +119,9 @@ class WPLPRO_Taxonomies {
 
 		/** This section handles the data if a taxonomy is deleted */
 		if ( isset( $_REQUEST['action'] ) && 'delete' === sanitize_text_field( $_REQUEST['action'] ) ) {
-			$this->delete_taxonomy( sanitize_key( $_REQUEST['id'] ) );
+			check_admin_referer( 'wp_listings-action_delete-taxonomy' );
+			$identifier = isset( $_REQUEST['id'] ) ? sanitize_key( wp_unslash( $_REQUEST['id'] ) ) : '';
+			$this->delete_taxonomy( $identifier );
 		}
 
 		/** This section handles the data if a taxonomy is being edited */
@@ -834,6 +841,11 @@ class WPLPROAgents_Taxonomies {
 			return;
 		}
 
+		// admin_init also fires for admin-ajax.php, admin-post.php, and before admin.php checks page access.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
 		/** This section handles the data if a new taxonomy is created */
 		if ( isset( $_REQUEST['action'] ) && 'create' === $_REQUEST['action'] && isset( $_POST['WPLPROAgents_taxonomy']['id'] ) && isset( $_POST['WPLPROAgents-action_create-taxonomy'] ) && wp_verify_nonce( $_POST['WPLPROAgents-action_create-taxonomy'], 'WPLPROAgents-action_create-taxonomy' ) ) {
 			$obj = array(
@@ -846,7 +858,9 @@ class WPLPROAgents_Taxonomies {
 
 		/** This section handles the data if a taxonomy is deleted */
 		if ( isset( $_REQUEST['action'] ) && 'delete' === $_REQUEST['action'] ) {
-			$this->delete_taxonomy( $_REQUEST['id'] );
+			check_admin_referer( 'WPLPROAgents-action_delete-taxonomy' );
+			$identifier = isset( $_REQUEST['id'] ) ? sanitize_key( wp_unslash( $_REQUEST['id'] ) ) : '';
+			$this->delete_taxonomy( $identifier );
 		}
 
 		/** This section handles the data if a taxonomy is being edited */
