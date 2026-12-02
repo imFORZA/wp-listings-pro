@@ -245,13 +245,13 @@ function wplpro_single_listing_post_content() {
 			<div class="additional-features">
 			  <h4>Additional Features</h4>
 			  <h6 class="label"><?php esc_attr_e( 'Home Summary', 'wp-listings-pro' ); ?></h6>
-			  <p class="value"><?php echo do_shortcode( get_post_meta( $post->ID, '_listing_home_sum', true ) ); ?></p>
+			  <p class="value"><?php echo wplpro_esc_listing_meta( '_listing_home_sum', do_shortcode( get_post_meta( $post->ID, '_listing_home_sum', true ) ) ); ?></p>
 			  <h6 class="label"><?php esc_attr_e( 'Kitchen Summary', 'wp-listings-pro' ); ?></h6>
-			  <p class="value"><?php echo do_shortcode( get_post_meta( $post->ID, '_listing_kitchen_sum', true ) ); ?></p>
+			  <p class="value"><?php echo wplpro_esc_listing_meta( '_listing_kitchen_sum', do_shortcode( get_post_meta( $post->ID, '_listing_kitchen_sum', true ) ) ); ?></p>
 			  <h6 class="label"><?php esc_attr_e( 'Living Room', 'wp-listings-pro' ); ?></h6>
-			  <p class="value"><?php echo do_shortcode( get_post_meta( $post->ID, '_listing_living_room', true ) ); ?></p>
+			  <p class="value"><?php echo wplpro_esc_listing_meta( '_listing_living_room', do_shortcode( get_post_meta( $post->ID, '_listing_living_room', true ) ) ); ?></p>
 			  <h6 class="label"><?php esc_attr_e( 'Master Suite', 'wp-listings-pro' ); ?></h6>
-			  <p class="value"><?php echo do_shortcode( get_post_meta( $post->ID, '_listing_master_suite', true ) ); ?></p>
+			  <p class="value"><?php echo wplpro_esc_listing_meta( '_listing_master_suite', do_shortcode( get_post_meta( $post->ID, '_listing_master_suite', true ) ) ); ?></p>
 			</div><!-- .additional-features -->
 			<?php
 		}
@@ -282,7 +282,7 @@ function wplpro_single_listing_post_content() {
 	<?php if ( get_post_meta( $post->ID, '_listing_video', true ) !== '' ) { ?>
 	<div id="listing-video">
 	  <div class="iframe-wrap">
-		<?php echo do_shortcode( get_post_meta( $post->ID, '_listing_video', true ) ); ?>
+		<?php echo wplpro_esc_listing_meta( '_listing_video', do_shortcode( get_post_meta( $post->ID, '_listing_video', true ) ) ); ?>
 	  </div>
 	</div><!-- #listing-video -->
 	<?php } ?>
@@ -290,7 +290,7 @@ function wplpro_single_listing_post_content() {
 	<?php if ( get_post_meta( $post->ID, '_listing_school_neighborhood', true ) !== '' ) { ?>
 	<div id="listing-school-neighborhood">
 	  <p>
-		<?php echo do_shortcode( get_post_meta( $post->ID, '_listing_school_neighborhood', true ) ); ?>
+		<?php echo wplpro_esc_listing_meta( '_listing_school_neighborhood', do_shortcode( get_post_meta( $post->ID, '_listing_school_neighborhood', true ) ) ); ?>
 	  </p>
 	</div><!-- #listing-school-neighborhood -->
 	<?php } ?>
