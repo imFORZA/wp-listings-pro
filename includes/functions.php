@@ -320,6 +320,52 @@ function wplpro_get_locations( $post_id = null ) {
 }
 
 /**
+ * Sanitize a listing field that may contain formatting HTML, such as a room summary.
+ *
+ * Allows the same markup as post content for users without unfiltered_html.
+ *
+ * @param mixed $value Field value.
+ * @return string Sanitized HTML.
+ */
+function wplpro_sanitize_listing_html( $value ) {
+	if ( ! is_scalar( $value ) ) {
+		return '';
+	}
+
+	return wp_kses_post( (string) $value );
+}
+
+/**
+ * Sanitize a listing video or virtual tour embed.
+ *
+ * Only iframe embeds and plain text (URLs, shortcodes) are kept.
+ *
+ * @param mixed $value Field value.
+ * @return string Sanitized embed code.
+ */
+function wplpro_sanitize_video_embed( $value ) {
+	if ( ! is_scalar( $value ) ) {
+		return '';
+	}
+
+	$allowed_html = array(
+		'iframe' => array(
+			'src'             => true,
+			'width'           => true,
+			'height'          => true,
+			'title'           => true,
+			'frameborder'     => true,
+			'allow'           => true,
+			'allowfullscreen' => true,
+			'loading'         => true,
+			'referrerpolicy'  => true,
+		),
+	);
+
+	return wp_kses( (string) $value, $allowed_html );
+}
+
+/**
  * Clears cached listings/agents from importing.
  *
  * @return void

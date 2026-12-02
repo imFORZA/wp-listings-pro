@@ -95,36 +95,36 @@ function wplpro_shortcode( $atts, $content = null ) {
 
 		$first_class = ( 1 === $count ) ? 'first' : '';
 
-		$output .= '<div class="listing-wrap ' . get_column_class( $columns ) . ' ' . $first_class . '"><div class="listing-widget-thumb"><a href="' . get_permalink() . '" class="listing-image-link">' . get_the_post_thumbnail( $post->ID, 'listings' ) . '</a>';
+		$output .= '<div class="listing-wrap ' . esc_attr( get_column_class( $columns ) ) . ' ' . esc_attr( $first_class ) . '"><div class="listing-widget-thumb"><a href="' . esc_url( get_permalink() ) . '" class="listing-image-link">' . get_the_post_thumbnail( $post->ID, 'listings' ) . '</a>';
 
 		if ( '' !== wplpro_get_status() ) {
-			$output .= '<span class="listing-status ' . strtolower( str_replace( ' ', '-', wplpro_get_status() ) ) . '">' . wplpro_get_status() . '</span>';
+			$output .= '<span class="listing-status ' . esc_attr( strtolower( str_replace( ' ', '-', wplpro_get_status() ) ) ) . '">' . esc_html( wplpro_get_status() ) . '</span>';
 		}
 
 		$output .= '<div class="listing-thumb-meta">';
 
 		if ( '' !== get_post_meta( $post->ID, '_listing_text', true ) ) {
-			$output .= '<span class="listing-text">' . get_post_meta( $post->ID, '_listing_text', true ) . '</span>';
+			$output .= '<span class="listing-text">' . esc_html( get_post_meta( $post->ID, '_listing_text', true ) ) . '</span>';
 		} elseif ( '' !== wplpro_get_property_types() ) {
-			$output .= '<span class="listing-property-type">' . wplpro_get_property_types() . '</span>';
+			$output .= '<span class="listing-property-type">' . esc_html( wplpro_get_property_types() ) . '</span>';
 		}
 
 		if ( '' !== get_post_meta( $post->ID, '_listing_price', true ) ) {
-			$output .= '<span class="listing-price">' . get_post_meta( $post->ID, '_listing_price', true ) . '</span>';
+			$output .= '<span class="listing-price">' . esc_html( get_post_meta( $post->ID, '_listing_price', true ) ) . '</span>';
 		}
 
 		$output .= '</div><!-- .listing-thumb-meta --></div><!-- .listing-widget-thumb -->';
 
 		if ( '' !== get_post_meta( $post->ID, '_listing_open_house', true ) ) {
-			$output .= '<span class="listing-open-house">' . __( 'Open House', 'wp-listings-pro' ) . ': ' . get_post_meta( $post->ID, '_listing_open_house', true ) . '</span>';
+			$output .= '<span class="listing-open-house">' . esc_html__( 'Open House', 'wp-listings-pro' ) . ': ' . esc_html( get_post_meta( $post->ID, '_listing_open_house', true ) ) . '</span>';
 		}
 
-		$output .= '<div class="listing-widget-details"><h3 class="listing-title"><a href="' . get_permalink() . '">' . get_the_title() . '</a></h3>';
-		$output .= '<p class="listing-address"><span class="listing-address">' . wplpro_get_address() . '</span><br />';
-		$output .= '<span class="listing-city-state-zip">' . wplpro_get_city() . ', ' . wplpro_get_state() . ' ' . get_post_meta( $post->ID, '_listing_zip', true ) . '</span></p>';
+		$output .= '<div class="listing-widget-details"><h3 class="listing-title"><a href="' . esc_url( get_permalink() ) . '">' . get_the_title() . '</a></h3>';
+		$output .= '<p class="listing-address"><span class="listing-address">' . esc_html( wplpro_get_address() ) . '</span><br />';
+		$output .= '<span class="listing-city-state-zip">' . esc_html( wplpro_get_city() ) . ', ' . esc_html( wplpro_get_state() ) . ' ' . esc_html( get_post_meta( $post->ID, '_listing_zip', true ) ) . '</span></p>';
 
 		if ( '' !== get_post_meta( $post->ID, '_listing_bedrooms', true ) || '' !== get_post_meta( $post->ID, '_listing_bathrooms', true ) || '' !== get_post_meta( $post->ID, '_listing_sqft', true ) ) {
-			$output .= '<ul class="listing-beds-baths-sqft"><li class="beds">' . get_post_meta( $post->ID, '_listing_bedrooms', true ) . '<span>' . __( 'Beds', 'wp-listings-pro' ) . '</span></li> <li class="baths">' . get_post_meta( $post->ID, '_listing_bathrooms', true ) . '<span>' . __( 'Baths', 'wp-listings-pro' ) . '</span></li> <li class="sqft">' . get_post_meta( $post->ID, '_listing_sqft', true ) . '<span>' . __( 'Square Feet', 'wp-listings-pro' ) . '</span></li></ul>';
+			$output .= '<ul class="listing-beds-baths-sqft"><li class="beds">' . esc_html( get_post_meta( $post->ID, '_listing_bedrooms', true ) ) . '<span>' . esc_html__( 'Beds', 'wp-listings-pro' ) . '</span></li> <li class="baths">' . esc_html( get_post_meta( $post->ID, '_listing_bathrooms', true ) ) . '<span>' . esc_html__( 'Baths', 'wp-listings-pro' ) . '</span></li> <li class="sqft">' . esc_html( get_post_meta( $post->ID, '_listing_sqft', true ) ) . '<span>' . esc_html__( 'Square Feet', 'wp-listings-pro' ) . '</span></li></ul>';
 		}
 
 		$output .= '</div><!-- .listing-widget-details --></div><!-- .listing-wrap -->';
@@ -155,8 +155,10 @@ function wplpro_meta_shortcode( $atts ) {
 		$atts
 	)['key'];
 	$postid = get_the_id();
+	$value  = get_post_meta( $postid, '_listing_' . $key, true );
+	$value  = ( 'video' === $key ) ? wplpro_sanitize_video_embed( $value ) : wplpro_sanitize_listing_html( $value );
 
-	return '<span class=' . $key . '>' . get_post_meta( $postid, '_listing_' . $key, true ) . '</span>';
+	return '<span class="' . esc_attr( $key ) . '">' . $value . '</span>';
 }
 
 
