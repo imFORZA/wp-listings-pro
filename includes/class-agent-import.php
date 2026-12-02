@@ -458,13 +458,18 @@ function impa_idx_agent_delete() {
 	if ( false === $permission ) {
 		echo 'error';
 	} else {
+		$agent = wplpro_get_deletable_post( isset( $_REQUEST['id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['id'] ) ) : 0, 'employee' );
+		if ( is_wp_error( $agent ) ) {
+			echo 'error';
+			die();
+		}
+		$agent_id = (int) $agent->ID;
+
 		// Delete featured image.
-		$requested_id = intval( sanitize_text_field( $_REQUEST['id'] ) );
-		$post_feat_id = get_post_thumbnail_id( $requested_id );
-		wp_delete_attachment( $post_feat_id );
+		wplpro_delete_owned_attachment( get_post_thumbnail_id( $agent ), $agent_id );
 
 		// Delete post.
-		wp_delete_post( $requested_id );
+		wp_delete_post( $agent_id );
 		echo 'success';
 	}
 	die();
