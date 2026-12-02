@@ -354,13 +354,13 @@ class WP_Listings {
 			  return;
 		}
 
-		$dets = $_POST['wp_listings']; // Grab informmation object from post, and validate before entering it.
+		$dets = isset( $_POST['wp_listings'] ) ? (array) $_POST['wp_listings'] : array(); // Grab informmation object from post, and validate before entering it.
 									   // dets => Details
 									   // Like ya know. Gimme the dets.
 									   // (Sometimes spelled as deets).
 									   // Shortened so that data validation is easier to read.
 		// Sync settings.
-		update_post_meta( $post->ID, '_listing_sync_update', ( isset( $dets['_listing_sync_update'] ) ? $dets['_listing_sync_update'] : '' ) );
+		update_post_meta( $post->ID, '_listing_sync_update', $this->sanitize_detail( $dets, '_listing_sync_update' ) );
 		update_post_meta( $post->ID, '_listing_custom_sync_featured', ( isset( $dets['_listing_custom_sync_featured'] ) ? 1 : 0 ) );
 		update_post_meta( $post->ID, '_listing_custom_sync_gallery', ( isset( $dets['_listing_custom_sync_gallery'] ) ? 1 : 0 ) );
 		update_post_meta( $post->ID, '_listing_custom_sync_details', ( isset( $dets['_listing_custom_sync_details'] ) ? 1 : 0 ) );
@@ -381,18 +381,18 @@ class WP_Listings {
 		update_post_meta( $post->ID, '_employee_responsibility', implode( ',', $ids ) );
 
 		// Map and Location
-		update_post_meta( $post->ID, '_listing_carrier_route', ( isset( $dets['_listing_carrier_route'] ) ? $dets['_listing_carrier_route'] : '' ) ); // Hm, need a regex for this... maybe something like, preg_match( '/\d{5}(-|)[a-zA-Z]\d{3}/', $string )?
+		update_post_meta( $post->ID, '_listing_carrier_route', $this->sanitize_detail( $dets, '_listing_carrier_route' ) ); // Hm, need a regex for this... maybe something like, preg_match( '/\d{5}(-|)[a-zA-Z]\d{3}/', $string )?
 		update_post_meta( $post->ID, '_listing_city', ( isset( $dets['_listing_city'] ) ? sanitize_text_field( $dets['_listing_city'] ) : '' ) );
 		update_post_meta( $post->ID, '_listing_country', ( isset( $dets['_listing_country'] ) ? sanitize_text_field( $dets['_listing_country'] ) : '' ) );
 		update_post_meta( $post->ID, '_listing_county', ( isset( $dets['_listing_county'] ) ? sanitize_text_field( $dets['_listing_county'] ) : '' ) );
 		update_post_meta( $post->ID, '_listing_postal_city', ( isset( $dets['_listing_postal_city'] ) ? sanitize_text_field( $dets['_listing_postal_city'] ) : '' ) );
-		update_post_meta( $post->ID, '_listing_zip', ( isset( $dets['_listing_zip'] ) ? $dets['_listing_zip'] : '' ) ); // && preg_match( '/(^\d{5}$)/', $dets['_listing_zip_plus_4'] ) validates 5 digits.
-		update_post_meta( $post->ID, '_listing_zip_plus_4', ( isset( $dets['_listing_zip_plus_4'] ) ? $dets['_listing_zip_plus_4'] : '' ) ); // && preg_match( '/(^\d{5}-\d4}$)/', $dets['_listing_zip_plus_4'] ) validates 5 digits, a tack, then 4 digits.
-		update_post_meta( $post->ID, '_listing_state', ( isset( $dets['_listing_state'] ) ? $dets['_listing_state'] : '' ) );
-		update_post_meta( $post->ID, '_listing_street_additional_info', ( isset( $dets['_listing_street_additional_info'] ) ? $dets['_listing_street_additional_info'] : '' ) );
-		update_post_meta( $post->ID, '_listing_automap', ( isset( $dets['_listing_automap'] ) ? $dets['_listing_automap'] : '' ) );
-		update_post_meta( $post->ID, '_listing_latitude', ( isset( $dets['_listing_latitude'] ) ? $dets['_listing_latitude'] : '' ) ); // && preg_match( '/(^\d+$)|(^\d+.\d+$)/', $dets['_listing_latitude'] ) Makes sure is only digits (integer, or float).
-		update_post_meta( $post->ID, '_listing_longitude', ( isset( $dets['_listing_longitude'] ) ? $dets['_listing_longitude'] : '' ) ); // && preg_match( '/(^\d+$)|(^\d+.\d+$)/', $dets['_listing_longitude'] ) ^^
+		update_post_meta( $post->ID, '_listing_zip', $this->sanitize_detail( $dets, '_listing_zip' ) ); // && preg_match( '/(^\d{5}$)/', $dets['_listing_zip_plus_4'] ) validates 5 digits.
+		update_post_meta( $post->ID, '_listing_zip_plus_4', $this->sanitize_detail( $dets, '_listing_zip_plus_4' ) ); // && preg_match( '/(^\d{5}-\d4}$)/', $dets['_listing_zip_plus_4'] ) validates 5 digits, a tack, then 4 digits.
+		update_post_meta( $post->ID, '_listing_state', $this->sanitize_detail( $dets, '_listing_state' ) );
+		update_post_meta( $post->ID, '_listing_street_additional_info', $this->sanitize_detail( $dets, '_listing_street_additional_info' ) );
+		update_post_meta( $post->ID, '_listing_automap', $this->sanitize_detail( $dets, '_listing_automap' ) );
+		update_post_meta( $post->ID, '_listing_latitude', $this->sanitize_detail( $dets, '_listing_latitude' ) ); // && preg_match( '/(^\d+$)|(^\d+.\d+$)/', $dets['_listing_latitude'] ) Makes sure is only digits (integer, or float).
+		update_post_meta( $post->ID, '_listing_longitude', $this->sanitize_detail( $dets, '_listing_longitude' ) ); // && preg_match( '/(^\d+$)|(^\d+.\d+$)/', $dets['_listing_longitude'] ) ^^
 		update_post_meta( $post->ID, '_listing_map', ( isset( $dets['_listing_map'] ) ? sanitize_text_field( $dets['_listing_map'] ) : '' ) );
 
 		// Price - sanitized
@@ -408,46 +408,80 @@ class WP_Listings {
 
 		// Details
 		update_post_meta( $post->ID, '_listing_sold_date', ( isset( $dets['_listing_sold_date'] ) ? sanitize_text_field( $dets['_listing_sold_date'] ) : '' ) );
-		update_post_meta( $post->ID, '_listing_mls', ( isset( $dets['_listing_mls'] ) ? $dets['_listing_mls'] : '' ) ); // && preg_match( '/(^\d+$)|(^\d+-\d+$)/', $dets['_listing_mls'] )
-		update_post_meta( $post->ID, '_listing_open_house', ( isset( $dets['_listing_open_house'] ) ? $dets['_listing_open_house'] : '' ) );
+		update_post_meta( $post->ID, '_listing_mls', $this->sanitize_detail( $dets, '_listing_mls' ) ); // && preg_match( '/(^\d+$)|(^\d+-\d+$)/', $dets['_listing_mls'] )
+		update_post_meta( $post->ID, '_listing_open_house', $this->sanitize_detail( $dets, '_listing_open_house' ) );
 		update_post_meta( $post->ID, '_listing_year_built', ( isset( $dets['_listing_year_built'] ) ? intval( $dets['_listing_year_built'] ) : '' ) );
 		update_post_meta( $post->ID, '_listing_floors', ( isset( $dets['_listing_floors'] ) ? floatval( $dets['_listing_floors'] ) : '' ) ); // You never know when someone might have 2.718 floors.
 		update_post_meta( $post->ID, '_listing_sqft', ( isset( $dets['_listing_sqft'] ) ? intval( $dets['_listing_sqft'] ) : '' ) );
-		update_post_meta( $post->ID, '_listing_lot_sqft', ( isset( $dets['_listing_lot_sqft'] ) ? $dets['_listing_lot_sqft'] : '' ) );
+		update_post_meta( $post->ID, '_listing_lot_sqft', $this->sanitize_detail( $dets, '_listing_lot_sqft' ) );
 		update_post_meta( $post->ID, '_listing_bedrooms', ( isset( $dets['_listing_bedrooms'] ) ? intval( $dets['_listing_bedrooms'] ) : '' ) );
 		update_post_meta( $post->ID, '_listing_bathrooms', ( isset( $dets['_listing_bathrooms'] ) ? intval( $dets['_listing_bathrooms'] ) : '' ) );
 		update_post_meta( $post->ID, '_listing_half_bath', ( isset( $dets['_listing_half_bath'] ) ? intval( $dets['_listing_half_bath'] ) : '' ) );
-		update_post_meta( $post->ID, '_listing_garage', ( isset( $dets['_listing_garage'] ) ? $dets['_listing_garage'] : '' ) );
-		update_post_meta( $post->ID, '_listing_pool', ( isset( $dets['_listing_pool'] ) ? $dets['_listing_pool'] : '' ) );
-		update_post_meta( $post->ID, '_listing_living_space', ( isset( $dets['_listing_living_space'] ) ? $dets['_listing_living_space'] : '' ) );
-		update_post_meta( $post->ID, '_listing_land_size', ( isset( $dets['_listing_land_size'] ) ? $dets['_listing_land_size'] : '' ) );
-		update_post_meta( $post->ID, '_listing_list_currency', ( isset( $dets['_listing_list_currency'] ) ? $dets['_listing_list_currency'] : '' ) );
-		update_post_meta( $post->ID, '_listing_lotsize', ( isset( $dets['_listing_lotsize'] ) ? $dets['_listing_lotsize'] : '' ) );
-		update_post_meta( $post->ID, '_listing_scenery', ( isset( $dets['_listing_scenery'] ) ? $dets['_listing_scenery'] : '' ) );
-		update_post_meta( $post->ID, '_listing_community', ( isset( $dets['_listing_community'] ) ? $dets['_listing_community'] : '' ) );
-		update_post_meta( $post->ID, '_listing_recreation', ( isset( $dets['_listing_recreation'] ) ? $dets['_listing_recreation'] : '' ) );
-		update_post_meta( $post->ID, '_listing_general', ( isset( $dets['_listing_general'] ) ? $dets['_listing_general'] : '' ) );
-		update_post_meta( $post->ID, '_listing_inclusions', ( isset( $dets['_listing_inclusions'] ) ? $dets['_listing_inclusions'] : '' ) );
-		update_post_meta( $post->ID, '_listing_parking', ( isset( $dets['_listing_parking'] ) ? $dets['_listing_parking'] : '' ) );
-		update_post_meta( $post->ID, '_listing_rooms', ( isset( $dets['_listing_rooms'] ) ? $dets['_listing_rooms'] : '' ) );
-		update_post_meta( $post->ID, '_listing_laundry', ( isset( $dets['_listing_laundry'] ) ? $dets['_listing_laundry'] : '' ) );
-		update_post_meta( $post->ID, '_listing_utilities', ( isset( $dets['_listing_utilities'] ) ? $dets['_listing_utilities'] : '' ) );
-		update_post_meta( $post->ID, '_listing_virtualtour', ( isset( $dets['_listing_virtualtour'] ) ? $dets['_listing_virtualtour'] : '' ) );
-		update_post_meta( $post->ID, '_listing_text', ( isset( $dets['_listing_text'] ) ? $dets['_listing_text'] : '' ) );
-		update_post_meta( $post->ID, '_listing_video', ( isset( $dets['_listing_video'] ) ? $dets['_listing_video'] : '' ) );
+		update_post_meta( $post->ID, '_listing_garage', $this->sanitize_detail( $dets, '_listing_garage' ) );
+		update_post_meta( $post->ID, '_listing_pool', $this->sanitize_detail( $dets, '_listing_pool' ) );
+		update_post_meta( $post->ID, '_listing_living_space', $this->sanitize_detail( $dets, '_listing_living_space' ) );
+		update_post_meta( $post->ID, '_listing_land_size', $this->sanitize_detail( $dets, '_listing_land_size' ) );
+		update_post_meta( $post->ID, '_listing_list_currency', $this->sanitize_detail( $dets, '_listing_list_currency' ) );
+		update_post_meta( $post->ID, '_listing_lotsize', $this->sanitize_detail( $dets, '_listing_lotsize' ) );
+		update_post_meta( $post->ID, '_listing_scenery', $this->sanitize_detail( $dets, '_listing_scenery' ) );
+		update_post_meta( $post->ID, '_listing_community', $this->sanitize_detail( $dets, '_listing_community' ) );
+		update_post_meta( $post->ID, '_listing_recreation', $this->sanitize_detail( $dets, '_listing_recreation' ) );
+		update_post_meta( $post->ID, '_listing_general', $this->sanitize_detail( $dets, '_listing_general' ) );
+		update_post_meta( $post->ID, '_listing_inclusions', $this->sanitize_detail( $dets, '_listing_inclusions' ) );
+		update_post_meta( $post->ID, '_listing_parking', $this->sanitize_detail( $dets, '_listing_parking' ) );
+		update_post_meta( $post->ID, '_listing_rooms', $this->sanitize_detail( $dets, '_listing_rooms' ) );
+		update_post_meta( $post->ID, '_listing_laundry', $this->sanitize_detail( $dets, '_listing_laundry' ) );
+		update_post_meta( $post->ID, '_listing_utilities', $this->sanitize_detail( $dets, '_listing_utilities' ) );
+		update_post_meta( $post->ID, '_listing_virtualtour', $this->sanitize_detail( $dets, '_listing_virtualtour' ) );
+		update_post_meta( $post->ID, '_listing_text', $this->sanitize_detail( $dets, '_listing_text' ) );
+		update_post_meta( $post->ID, '_listing_video', $this->sanitize_detail( $dets, '_listing_video', 'embed' ) );
 
 		// Features
-		update_post_meta( $post->ID, '_listing_featured_on', ( isset( $dets['_listing_featured_on'] ) ? $dets['_listing_featured_on'] : '' ) );
-		update_post_meta( $post->ID, '_listing_home_sum', ( isset( $dets['_listing_home_sum'] ) ? $dets['_listing_home_sum'] : '' ) );
-		update_post_meta( $post->ID, '_listing_kitchen_sum', ( isset( $dets['_listing_kitchen_sum'] ) ? $dets['_listing_kitchen_sum'] : '' ) );
-		update_post_meta( $post->ID, '_listing_living_room', ( isset( $dets['_listing_living_room'] ) ? $dets['_listing_living_room'] : '' ) );
-		update_post_meta( $post->ID, '_listing_master_suite', ( isset( $dets['_listing_master_suite'] ) ? $dets['_listing_master_suite'] : '' ) );
-		update_post_meta( $post->ID, '_listing_school_neighborhood', ( isset( $dets['_listing_school_neighborhood'] ) ? $dets['_listing_school_neighborhood'] : '' ) );
-		update_post_meta( $post->ID, '_listing_disclaimer', ( isset( $dets['_listing_disclaimer'] ) ? $dets['_listing_disclaimer'] : '' ) );
+		update_post_meta( $post->ID, '_listing_featured_on', $this->sanitize_detail( $dets, '_listing_featured_on', 'textarea' ) );
+		update_post_meta( $post->ID, '_listing_home_sum', $this->sanitize_detail( $dets, '_listing_home_sum', 'rich' ) );
+		update_post_meta( $post->ID, '_listing_kitchen_sum', $this->sanitize_detail( $dets, '_listing_kitchen_sum', 'rich' ) );
+		update_post_meta( $post->ID, '_listing_living_room', $this->sanitize_detail( $dets, '_listing_living_room', 'rich' ) );
+		update_post_meta( $post->ID, '_listing_master_suite', $this->sanitize_detail( $dets, '_listing_master_suite', 'rich' ) );
+		update_post_meta( $post->ID, '_listing_school_neighborhood', $this->sanitize_detail( $dets, '_listing_school_neighborhood', 'rich' ) );
+		update_post_meta( $post->ID, '_listing_disclaimer', $this->sanitize_detail( $dets, '_listing_disclaimer', 'textarea' ) );
 
 		// Contact
 		update_post_meta( $post->ID, '_listing_contact_form', ( isset( $dets['_listing_contact_form'] ) ? sanitize_text_field( $dets['_listing_contact_form'] ) : '' ) );
 
+	}
+
+	/**
+	 * Sanitize one submitted listing detail for storage.
+	 *
+	 * The value arrives slashed and is returned slashed, because update_post_meta() unslashes it.
+	 *
+	 * @param  array  $dets Submitted listing details.
+	 * @param  string $key  Meta key to read.
+	 * @param  string $type text, textarea, rich (post HTML), or embed (video embed allowlist).
+	 * @return string       Sanitized value, or an empty string when missing or not a scalar.
+	 */
+	private function sanitize_detail( $dets, $key, $type = 'text' ) {
+		if ( ! isset( $dets[ $key ] ) || ! is_scalar( $dets[ $key ] ) ) {
+			return '';
+		}
+
+		$value = wp_unslash( (string) $dets[ $key ] );
+
+		switch ( $type ) {
+			case 'textarea':
+				$value = sanitize_textarea_field( $value );
+				break;
+			case 'rich':
+				$value = wp_kses_post( $value );
+				break;
+			case 'embed':
+				$value = wplpro_kses_listing_embed( $value );
+				break;
+			default:
+				$value = sanitize_text_field( $value );
+		}
+
+		return wp_slash( $value );
 	}
 
 	/**

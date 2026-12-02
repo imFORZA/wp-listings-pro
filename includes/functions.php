@@ -169,6 +169,86 @@ function wplpro_template_include( $template ) {
 }
 
 /**
+ * Listing meta keys whose stored value may contain post-level HTML.
+ *
+ * @access public
+ * @return array Meta keys.
+ */
+function wplpro_listing_rich_text_meta_keys() {
+	return array(
+		'_listing_home_sum',
+		'_listing_kitchen_sum',
+		'_listing_living_room',
+		'_listing_master_suite',
+		'_listing_school_neighborhood',
+	);
+}
+
+/**
+ * HTML allowed in the listing video embed field.
+ *
+ * @access public
+ * @return array Allowed tags and attributes, in the wp_kses() format.
+ */
+function wplpro_listing_embed_allowed_html() {
+	$allowed = wp_kses_allowed_html( 'post' );
+
+	$allowed['iframe'] = array(
+		'src'             => true,
+		'width'           => true,
+		'height'          => true,
+		'title'           => true,
+		'name'            => true,
+		'class'           => true,
+		'id'              => true,
+		'style'           => true,
+		'frameborder'     => true,
+		'scrolling'       => true,
+		'allow'           => true,
+		'allowfullscreen' => true,
+		'loading'         => true,
+		'referrerpolicy'  => true,
+	);
+
+	return apply_filters( 'wplpro_listing_embed_allowed_html', $allowed );
+}
+
+/**
+ * Strip a listing video embed down to the embed allowlist.
+ *
+ * @access public
+ * @param string $html Embed markup.
+ * @return string Filtered markup.
+ */
+function wplpro_kses_listing_embed( $html ) {
+	return wp_kses( (string) $html, wplpro_listing_embed_allowed_html(), array( 'http', 'https' ) );
+}
+
+/**
+ * Escape a stored listing meta value for output in HTML.
+ *
+ * @access public
+ * @param string $meta_key Listing meta key.
+ * @param string $value    Stored value, after any shortcode expansion.
+ * @return string Escaped value.
+ */
+function wplpro_esc_listing_meta( $meta_key, $value ) {
+	if ( ! is_scalar( $value ) ) {
+		return '';
+	}
+
+	if ( '_listing_video' === $meta_key ) {
+		return wplpro_kses_listing_embed( $value );
+	}
+
+	if ( in_array( $meta_key, wplpro_listing_rich_text_meta_keys(), true ) ) {
+		return wp_kses_post( $value );
+	}
+
+	return esc_html( $value );
+}
+
+/**
  * Controls output of default state for the state custom field if there is one set.
  *
  * @access public
