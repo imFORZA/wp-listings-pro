@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<phpunit
+	bootstrap="../tests/bootstrap.php"
+	backupGlobals="false"
+	colors="true"
+	convertErrorsToExceptions="true"
+	convertNoticesToExceptions="false"
+	convertWarningsToExceptions="false"
+	convertDeprecationsToExceptions="false"
+	>
+	<testsuites>
+		<testsuite name="taxonomy-delete-authorization">
+			<directory prefix="test-taxonomy-delete-authorization" suffix=".php">.</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>
