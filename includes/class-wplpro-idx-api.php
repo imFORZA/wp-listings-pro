@@ -136,12 +136,13 @@ class WPLPRO_Idx_Api {
 
 		$params = array_merge(
 			array(
-				'timeout'   => 120,
-				'sslverify' => false,
-				'headers'   => $headers,
+				'timeout' => 120,
+				'headers' => $headers,
 			),
 			$params
 		);
+		// The access key must only reach a peer whose certificate verifies.
+		$params['sslverify'] = true;
 		$url    = $this->idx_api_url . '/' . $level . '/' . $method; // 'https://api.idxbroker.com'
 
 		if ( 'POST' === $request_type ) {
@@ -529,8 +530,9 @@ class WPLPRO_Idx_Api {
 		curl_setopt( $handle, CURLOPT_URL, $url );
 		curl_setopt( $handle, CURLOPT_HTTPHEADER, $headers );
 		curl_setopt( $handle, CURLOPT_RETURNTRANSFER, true );
-		curl_setopt( $handle, CURLOPT_SSL_VERIFYHOST, false );
-		curl_setopt( $handle, CURLOPT_SSL_VERIFYPEER, false );
+		curl_setopt( $handle, CURLOPT_SSL_VERIFYHOST, 2 );
+		curl_setopt( $handle, CURLOPT_SSL_VERIFYPEER, true );
+		curl_setopt( $handle, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS );
 		curl_setopt( $handle, CURLOPT_CUSTOMREQUEST, $method );
 
 		// exec the cURL request and returned information. Store the returned HTTP code in $code for later reference.
