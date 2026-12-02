@@ -610,22 +610,27 @@ add_action( 'wp_ajax_wp_listings_idx_listing_delete', 'wp_listings_idx_listing_d
  *
  * @access public
  * @param string $given_id ID of listing to delete.
- * @return string 'success'.
+ * @return string|WP_Error 'success', or an error if the ID is not a listing the current user may delete.
  */
 function wp_listings_idx_listing_delete( $given_id ) {
+	$listing = wplpro_get_deletable_post( $given_id, 'listing' );
+	if ( is_wp_error( $listing ) ) {
+		return $listing;
+	}
+	$listing_id = (int) $listing->ID;
+
 	// Delete featured image.
-	$post_feat_id = get_post_thumbnail_id( $given_id );
-	wp_delete_attachment( $post_feat_id );
+	wplpro_delete_owned_attachment( get_post_thumbnail_id( $listing ), $listing_id );
 
 	// Delete images.
-	$ids = get_attached_media( 'image/jpeg', $given_id );
+	$ids = get_attached_media( 'image/jpeg', $listing );
 	foreach ( $ids as $id ) {
-		wp_delete_attachment( $id->ID );
+		wplpro_delete_owned_attachment( $id->ID, $listing_id );
 	}
-	delete_post_meta( $given_id, '_listing_image_gallery' );
+	delete_post_meta( $listing_id, '_listing_image_gallery' );
 
 	// Delete post.
-	wp_delete_post( $given_id );
+	wp_delete_post( $listing_id );
 	return 'success';
 }
 
