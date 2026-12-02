@@ -48,5 +48,10 @@
     "shelljs": "^0.8.1",
     "spawn-shell": "^2.0.1",
     "yargs": "^11.0.0"
+  },
+  "overrides": {
+    "browser-sync": {
+      "socket.io": "^2.5.1"
+    }
   }
 }
