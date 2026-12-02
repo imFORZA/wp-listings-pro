@@ -65,9 +65,23 @@ class WPLPROAgents_Migrate {
 			'_agent_instagram'    => '_employee_instagram',
 		);
 
+		$url_keys = array(
+			'_employee_website',
+			'_employee_facebook',
+			'_employee_twitter',
+			'_employee_linkedin',
+			'_employee_googleplus',
+			'_employee_pinterest',
+			'_employee_youtube',
+			'_employee_instagram',
+		);
+
 		foreach ( $post_info as $post ) {
 			foreach ( $meta_keys as $old_key => $new_key ) {
 				$old_value = get_post_meta( $post->ID, $old_key, true );
+				if ( in_array( $new_key, $url_keys, true ) ) {
+					$old_value = wplpro_employee_profile_url( $old_value, 'db' );
+				}
 				update_post_meta( $post->ID, $new_key, $old_value );
 			}
 			set_post_type( $post->ID, 'employee' );
