@@ -180,6 +180,11 @@ function wplpro_meta_shortcode_keys() {
 		}
 	}
 
+	/**
+	 * Filters the listing field suffixes accepted by the wp_listings_meta shortcode key attribute.
+	 *
+	 * @param array $keys Field suffixes, such as "city" for the _listing_city meta key.
+	 */
 	return (array) apply_filters( 'wp_listings_meta_shortcode_keys', array_unique( $keys ) );
 }
 
